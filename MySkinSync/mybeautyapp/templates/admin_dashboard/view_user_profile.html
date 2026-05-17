@@ -1,0 +1,114 @@
+{% extends 'admin_dashboard/base.html' %} 
+{% load static %}
+
+{% block title %}SkinSync - User Profile{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title mb-0">User Profile</h1>
+    <a href="{% url 'users' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fa-solid fa-arrow-left"></i> Back to Users
+    </a>
+</div>
+
+<div class="row">
+    <!-- Account Details Panel -->
+    <div class="col-md-5 mb-4 mb-md-0">
+        <div class="panel h-100">
+            <div class="panel-header">
+                <h2 class="panel-title">Account Details</h2>
+            </div>
+            <div class="p-4">
+                <div class="text-center mb-4">
+                    <div class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; font-size: 32px;">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <h3 class="mt-3 mb-1">{{ target_user.username }}</h3>
+                    <span class="badge {% if target_user.role == 'admin' %}bg-danger{% else %}bg-secondary{% endif %} px-3 py-1 mt-1">
+                        {{ target_user.role|title }}
+                    </span>
+                </div>
+                
+                <hr class="mb-4" style="border-color: var(--border-color);">
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-muted small mb-1">Email Address</label>
+                    <p class="mb-0 fs-5">{{ target_user.email }}</p>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-muted small mb-1">Account Created</label>
+                    <p class="mb-0 fs-5">{{ target_user.created_at|date:"M d, Y" }}</p>
+                </div>
+                
+                <div class="mt-5 text-center">
+                    <a href="{% url 'update_user' target_user.id %}" class="btn btn-primary px-4 py-2 w-100">
+                        <i class="fa-solid fa-pen me-2"></i> Edit Account Settings
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skin Profile Panel -->
+    <div class="col-md-7">
+        <div class="panel h-100">
+            <div class="panel-header">
+                <h2 class="panel-title">Skin Profile</h2>
+            </div>
+            <div class="p-4">
+                {% if skin_profile %}
+                    <div class="row g-4">
+                        <div class="col-sm-6">
+                            <div class="border rounded p-3 text-center h-100 d-flex flex-column justify-content-center bg-light">
+                                <label class="form-label fw-bold text-muted small mb-2 d-block">Skin Type</label>
+                                <span class="fs-5 fw-medium">{{ skin_profile.skin_type }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="col-sm-6">
+                            <div class="border rounded p-3 text-center h-100 d-flex flex-column justify-content-center bg-light">
+                                <label class="form-label fw-bold text-muted small mb-2 d-block">Undertone</label>
+                                <span class="fs-5 fw-medium">{{ skin_profile.undertone }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="col-sm-6">
+                            <div class="border rounded p-3 text-center h-100 d-flex flex-column justify-content-center bg-light">
+                                <label class="form-label fw-bold text-muted small mb-2 d-block">Color Reference</label>
+                                {% if skin_profile.skin_color %}
+                                    <div class="d-flex align-items-center justify-content-center gap-2 mt-1">
+                                        <div style="width: 24px; height: 24px; border-radius: 4px; border: 1px solid #ddd; background-color: {{ skin_profile.skin_color.hex_code }};" title="{{ skin_profile.skin_color.hex_code }}"></div>
+                                        <span class="fs-5 fw-medium">{{ skin_profile.skin_color.skin_color_name }}</span>
+                                    </div>
+                                {% else %}
+                                    <span class="fs-5 text-muted">Not Set</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="col-sm-6">
+                            <div class="border rounded p-3 text-center h-100 d-flex flex-column justify-content-center bg-light">
+                                <label class="form-label fw-bold text-muted small mb-2 d-block">Sensitive Skin</label>
+                                {% if skin_profile.is_sensitive %}
+                                    <span class="badge bg-danger fs-6 px-3 py-2"><i class="fa-solid fa-triangle-exclamation me-1"></i> Yes</span>
+                                {% else %}
+                                    <span class="badge bg-success fs-6 px-3 py-2"><i class="fa-solid fa-check me-1"></i> No</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <div class="text-muted mb-3" style="font-size: 48px;">
+                            <i class="fa-solid fa-clipboard-user border rounded p-4 bg-light shadow-sm"></i>
+                        </div>
+                        <h4 class="text-muted mt-3">No Skin Profile</h4>
+                        <p class="text-muted mb-0">This user has not completed their skin profile assessment yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

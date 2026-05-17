@@ -1,0 +1,93 @@
+{% extends 'user_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Your Recommendations | SkinSync{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="style.css">
+{% endblock %}
+
+{% block content %}
+<header class="page-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+    <div>
+        <h1 class="page-title">Your Curated Matches</h1>
+        <p style="color: var(--text-secondary);" id="results-subtitle">Based on your personalized skin profile and preferences.</p>
+    </div>
+    <a href="{% url 'recommendations' %}" class="btn-outline" style="margin-bottom: 0.5rem;">
+        <i class="fas fa-arrow-left" style="margin-right: 0.8rem;"></i> Adjust Filters
+    </a>
+</header>
+
+<div id="results-container">
+    <div class="results-grid" id="results-grid">
+        {% if recommendations %}
+            {% for info in recommendations %}
+            <div class="product-card">
+               <img src="{{ info.product.image_url }}" alt="{{ info.product.name }}" class="product-img" style="object-fit: contain; padding:0.5rem; background-color: #ffffff;">
+              
+                <div class="product-content">
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px;">{{ info.product.brand }}</div>
+                    <h4 style="margin: 0.4rem 0; height: 3rem; overflow: hidden;">{{ info.product.name }}</h4>
+                <div class="product-tag" style="background-color: #e6fced; color: #15803d; font-weight: 700; border: 1px solid #bbf7d0;">
+                    {{ info.match_score }}% Match
+                </div>
+
+                {% if info.shade %}
+                <div style="font-size: 0.85rem; font-weight: bold; margin-bottom: 0.5rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="color: var(--accent-color);">Shade: {{ info.shade.shade_name }}</span>
+    
+                <!-- Clean, larger color swatch box -->
+                    <span style="width: 20px; height: 20px; border-radius: 4px; display: inline-block; background-color: {{ info.shade.shade_hex_code }}; border: 1px solid rgba(0,0,0,0.2); box-shadow: 0 1px 3px rgba(0,0,0,0.1);"></span>
+                </div>
+                {% else %}
+                <div style="font-size: 0.85rem; font-weight: bold; margin-bottom: 0.5rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.5rem;">
+                    <span><i class="fas fa-check-circle" style="color: #15803d; margin-right: 0.3rem;"></i>Universal / No shade</span>
+                </div>
+                {% endif %}
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                    <span style="font-weight: 700; font-size: 1.2rem;">₹{{ info.product.price }}</span>
+                    
+                    <!-- ADD THIS BLOCK -->
+                    {% if info.product.affiliate_link %}
+                    <a href="{{ info.product.affiliate_link }}" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       style="background-color: var(--accent-color); color: white; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none; font-size: 0.9rem; font-weight: bold; box-shadow: 0 4px 10px rgba(255, 0, 127, 0.4);">
+                       <i class="fas fa-shopping-cart" style="margin-right: 0.4rem;"></i> Buy Now
+                    </a>
+                    {% endif %}
+                    <!-- END ADDED BLOCK -->
+                </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="grid-column: 1/-1; text-align: center; padding: 4rem;">
+                <i class="fas fa-search" style="font-size: 3rem; color: var(--border-color); margin-bottom: 1rem;"></i>
+                <p>No products match your criteria.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Results Page Initialization
+    document.addEventListener('DOMContentLoaded', () => {
+        const subtitle = document.getElementById('results-subtitle');
+
+        // Optional: dynamic subtitle based on URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const mode = urlParams.get('mode');
+        const category = urlParams.get('category');
+
+        if (mode === 'saved') {
+            subtitle.textContent = "Based on your saved SkinSync profile.";
+        } else if (mode === 'override') {
+            subtitle.textContent = `Custom search for ${category || 'products'}.`;
+        }
+    });
+</script>
+{% endblock %}

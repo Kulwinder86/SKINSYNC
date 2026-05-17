@@ -1,0 +1,118 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}SkinSync - Admin Settings{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title mb-0" style="color: var(--text-primary); font-weight: 700;">Admin Settings</h1>
+</div>
+
+<div class="panel border-0 shadow-sm" style="max-width: 800px; margin: 0 auto; border-radius: 12px; overflow: hidden;">
+    
+    <!-- Elegant Profile Header inside the panel -->
+    <div class="panel-header d-flex align-items-center gap-4" style="padding: 2.5rem; background: linear-gradient(to right, #ffffff, #fcfcfc); border-bottom: 1px solid #f0f0f0;">
+        <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=dc3545&color=fff&size=80&rounded=true" alt="Admin Avatar" class="shadow-sm border border-light border-3">
+        <div>
+            <h2 class="mb-1 fw-bold" style="color: var(--text-primary); font-size: 1.6rem;">{{ user.username|title }}</h2>
+            <p class="text-muted mb-0" style="font-size: 0.95rem;">{{ user.email }}</p>
+        </div>
+    </div>
+
+    <div class="panel-body" style="padding: 2rem 2.5rem;">
+        <!-- Clean, Elegant Bootstrap Pills Navigation -->
+        <ul class="nav nav-pills mb-5 pb-3 border-bottom" id="settingsTabs" role="tablist">
+            <li class="nav-item me-2" role="presentation">
+                <button class="nav-link active px-4 py-2 fw-bold rounded-pill" id="profile-tab" data-bs-toggle="pill" data-bs-target="#edit-profile" type="button" role="tab" style="transition: all 0.3s ease;">
+                    <i class="fas fa-user-edit me-2"></i>Edit Profile
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-2 fw-bold rounded-pill" id="security-tab" data-bs-toggle="pill" data-bs-target="#security" type="button" role="tab" style="transition: all 0.3s ease;">
+                    <i class="fas fa-shield-alt me-2"></i>Security
+                </button>
+            </li>
+            <li class="nav-item ms-auto" role="presentation">
+                <button class="nav-link text-danger px-4 py-2 fw-bold rounded-pill bg-danger bg-opacity-10" id="logout-tab" data-bs-toggle="pill" data-bs-target="#logout" type="button" role="tab" style="transition: all 0.3s ease;">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Contents -->
+        <div class="tab-content" id="settingsTabsContent">
+            
+            <!-- ================= EDIT PROFILE TAB ================= -->
+            <div class="tab-pane fade show active" id="edit-profile" role="tabpanel" tabindex="0">
+                <h4 class="mb-4 fw-bold" style="color: var(--text-primary);">Account Details</h4>
+                <form method="POST" action="{% url 'admin_change_email' %}">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label text-muted fw-bold small text-uppercase" style="letter-spacing: 0.5px;">Username</label>
+                        <input type="text" class="form-control bg-light" value="{{ user.username|title }}" readonly style="cursor: not-allowed; border-radius: 8px; padding: 0.8rem; border: none;">
+                    </div>
+                    <div class="mb-4 pb-2">
+                        <label class="form-label text-muted fw-bold small text-uppercase" style="letter-spacing: 0.5px;">Email Address</label>
+                        <input type="email" name="email" class="form-control" value="{{ user.email }}" required style="border-radius: 8px; padding: 0.8rem; border: 1px solid #e0e0e0;">
+                    </div>
+                    <button type="submit" class="btn btn-primary px-5 py-2 shadow-sm text-uppercase fw-bold" style="border-radius: 8px; background-color: #dc3545; border: none; font-size: 0.85rem; letter-spacing: 0.5px;">Save Profile Changes</button>
+                </form>
+            </div>
+
+            <!-- ================= SECURITY TAB ================= -->
+            <div class="tab-pane fade" id="security" role="tabpanel" tabindex="0">
+                <h4 class="mb-4 fw-bold" style="color: var(--text-primary);">Change Password</h4>
+                <form method="POST" action="{% url 'admin_change_password' %}">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label text-muted fw-bold small text-uppercase" style="letter-spacing: 0.5px;">Current Password</label>
+                        <input type="password" name="current_password" class="form-control" placeholder="Enter current password" required style="border-radius: 8px; padding: 0.8rem; border: 1px solid #e0e0e0;">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label text-muted fw-bold small text-uppercase" style="letter-spacing: 0.5px;">New Password</label>
+                        <input type="password" name="new_password" class="form-control" placeholder="Enter new password" required style="border-radius: 8px; padding: 0.8rem; border: 1px solid #e0e0e0;">
+                    </div>
+                    <div class="mb-4 pb-2">
+                        <label class="form-label text-muted fw-bold small text-uppercase" style="letter-spacing: 0.5px;">Confirm Password</label>
+                        <input type="password" name="confirm_password" class="form-control" placeholder="Confirm new password" required style="border-radius: 8px; padding: 0.8rem; border: 1px solid #e0e0e0;">
+                    </div>
+                    <button type="submit" class="btn btn-primary px-5 py-2 shadow-sm text-uppercase fw-bold" style="border-radius: 8px; background-color: #dc3545; border: none; font-size: 0.85rem; letter-spacing: 0.5px;">Change Password</button>
+                </form>
+            </div>
+
+            <!-- ================= LOGOUT TAB ================= -->
+            <div class="tab-pane fade text-center py-5" id="logout" role="tabpanel" tabindex="0">
+                <div class="mb-4">
+                    <i class="fas fa-door-open text-danger opacity-75" style="font-size: 3.5rem;"></i>
+                </div>
+                <h3 class="mb-3 fw-bold" style="color: var(--text-primary);">Are you sure you want to log out?</h3>
+                <p class="text-muted mb-5">You will need to securely log in again to access the admin dashboard.</p>
+                <a href="{% url 'logout' %}" class="btn btn-danger px-5 py-3 shadow-sm text-uppercase fw-bold" style="border-radius: 8px; font-size: 0.9rem; letter-spacing: 0.5px;">
+                    <i class="fas fa-sign-out-alt me-2"></i> Confirm Logout
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+/* Remove the default Bootstrap blue from all tabs */
+.nav-pills .nav-link {
+    color: #495057 !important; /* Dark grey for inactive tabs */
+}
+
+/* Subtle hover effect for inactive tabs */
+.nav-pills .nav-link:not(.active):hover {
+    background-color: #f8f9fa;
+    color: #212529 !important;
+}
+
+/* Active tab styles: Red background with crisp WHITE text */
+.nav-pills .nav-link.active {
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 6px rgba(220, 53, 69, 0.2);
+}
+</style>
+{% endblock content %}

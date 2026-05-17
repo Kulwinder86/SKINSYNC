@@ -1,0 +1,64 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}SkinSync - Monitoring Generated Recommendations{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Monitoring Generated Recommendations</h1>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">Recommendations Overview</h2>
+        <div class="d-flex gap-2">
+            <select class="form-select form-select-sm table-filter" data-table="recTable" data-col="2" >
+                <option value="">Filter by Category</option>
+                <option value="Foundation">Foundation</option>
+                <option value="Concealer">Concealer</option>
+            </select>
+            <input type="text" class="form-control form-control-sm table-search" data-table="recTable" placeholder="Filter by User ID or Session">
+            <input type="date" class="form-control form-control-sm">
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover" id="recTable">
+            <thead>
+                <tr>
+                    <th>Recommendation ID</th>
+                    <th>Session ID</th>
+                    <th>Product Category</th>
+                    <th>Product Found</th>
+                    <th>Shade</th>
+                    <th>Match Score</th>
+                </tr>
+            </thead>
+            <tbody>
+          {% for session in all_sessions %}
+    {% for rec in session.recommendations.all %}
+    <tr class="interactive-row">
+        <td>REC-{{ rec.id }}</td>
+        <td>#SESS-{{ session.id }}</td>
+        <td>{{ rec.product.category|title }}</td>
+        <td>{{ rec.product.name }}</td>
+        <td>{{ rec.shade.shade_name }}</td>
+        <td>
+            {% if rec.match_score >= 90 %}
+                <div class="badge badge-success">{{ rec.match_score }}%</div>
+            {% elif rec.match_score >= 75 %}
+                <div class="badge badge-warning">{{ rec.match_score }}%</div>
+            {% else %}
+                <div class="badge badge-danger">{{ rec.match_score }}%</div>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+{% empty %}
+    <tr>
+        <td colspan="7" class="text-center text-muted">No recommendations have been made yet.</td>
+    </tr>
+{% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock content %}

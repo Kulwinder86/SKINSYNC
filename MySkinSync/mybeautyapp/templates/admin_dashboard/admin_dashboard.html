@@ -1,0 +1,137 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}SkinSync - Dashboard{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Dashboard</h1>
+
+<!-- Stats Row -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-details">
+                <h3 class="counter" data-target="{{ total_users }}">0</h3>
+                <p>Total Users</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon"><i class="fa-solid fa-box"></i></div>
+            <div class="stat-details">
+                <h3 class="counter" data-target="{{ total_products }}">0</h3>
+                <p>Total Products</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon"><i class="fa-solid fa-palette"></i></div>
+            <div class="stat-details">
+                <h3 class="counter" data-target="{{ total_shades }}">0</h3>
+                <p>Total Product Shades</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-6">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <div class="stat-details">
+                <h3 class="counter" data-target="{{ total_recommendations }}">0</h3>
+                <p>Total Recommendations Generated</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-6">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon"><i class="fa-solid fa-comment-dots"></i></div>
+            <div class="stat-details">
+                <h3 class="counter" data-target="{{ total_feedback }}">0</h3>
+                <p>Total Feedback Received</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Sessions (CORRECTED) -->
+    <div class="col-lg-7 mb-4">
+        <div class="panel h-100">
+            <div class="panel-header">
+                <h2 class="panel-title">Recent Recommendation Sessions</h2>
+                <!-- You could link 'View All' to your recommendations view if you want -->
+                <a href="{% url 'admin_recommendations' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Session ID</th>
+                            <th>User ID</th>
+                            <th>Profile ID</th>
+                            <th>Generated At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for session in recent_sessions %}
+                        <tr class="interactive-row">
+                            <td>#SESS-{{ session.id }}</td>
+                            <td>USR-{{ session.user.id }}</td>
+                            <td>PRF-{{ session.profile_id|default:"N/A" }}</td>
+                            <td>{{ session.generated_at|timesince }} ago</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4">No recent sessions found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity (CORRECTED) -->
+    <div class="col-lg-5 mb-4">
+        <div class="panel h-100">
+            <div class="panel-header">
+                <h2 class="panel-title">Recent Admin Activity</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <tbody>
+                        {% for activity in recent_activity %}
+                        <tr class="interactive-row">
+                            <td style="width: 50px;">
+                                <!-- Dynamically choose the icon and color based on the action word -->
+                                {% if 'Add' in activity.action or 'add' in activity.action %}
+                                    <div class="badge badge-success"><i class="fa-solid fa-plus"></i></div>
+                                {% elif 'Delete' in activity.action or 'delete' in activity.action%}
+                                    <div class="badge badge-danger"><i class="fa-solid fa-trash"></i></div>                                
+                                {% elif 'Deactivate' in activity.action or 'deactivate' in activity.action %}
+                                    <div class="badge badge-secondary"><i class="fa-solid fa-user-slash"></i></div>                               
+                                {% elif 'Activate' in activity.action or 'activate' in activity.action %}
+                                    <div class="badge badge-primary"><i class="fa-solid fa-user-check"></i></div>
+                                {% elif 'Edit' in activity.action or 'edit' in activity.action or 'Update' in activity.action %}
+                                    <div class="badge badge-warning"><i class="fa-solid fa-pen"></i></div>
+                                {% else %}
+                                    <div class="badge badge-primary"><i class="fa-solid fa-circle-info"></i></div>
+                                {% endif %}
+                            </td>
+                            <td>{{ activity.action }} <strong>{{ activity.target_entity }}</strong></td>
+                            <td class="text-muted small text-end">{{ activity.action_time|timesince }} ago</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center py-4">No recent activity.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

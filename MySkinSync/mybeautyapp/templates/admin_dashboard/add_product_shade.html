@@ -1,0 +1,95 @@
+{% extends 'admin_dashboard/base.html' %} 
+{% load static %}
+
+{% block title %}SkinSync - Add Shade{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title mb-0">Add New Shade</h1>
+    <a href="{% url 'shades' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fa-solid fa-arrow-left"></i> Back to Shades
+    </a>
+</div>
+
+<div class="panel" style="max-width: 600px; margin: 0 auto;">
+    <div class="panel-header">
+        <h2 class="panel-title">Shade Details</h2>
+    </div>
+    
+    <div class="p-3 p-md-4">
+        <form method="POST" action="{% url 'add_shade' %}">
+            {% csrf_token %}
+
+            <!-- Dropdown populated with the products from your database -->
+            <div class="mb-4">
+                <label class="form-label fw-bold text-muted small">Parent Product <span class="text-danger">*</span></label>
+                <select name="product_id" class="form-select" required>
+                    <option value="" disabled selected> Select the Product this shade belongs to </option>
+                    {% for product in all_products %}
+                        <option value="{{ product.id }}">{{ product.brand }} - {{ product.name }}</option>
+                    {% empty %}
+                        <option value="" disabled>No active products available. Please add a product first.</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold text-muted small">Shade Name <span class="text-danger">*</span></label>
+                <input type="text" name="shade_name" class="form-control" required placeholder="e.g. 190 Light Medium">
+            </div>
+            
+            <!-- Live Color Picker Combo -->
+            <div class="mb-3">
+                <label class="form-label fw-bold text-muted small">Shade Color (Hex) <span class="text-danger">*</span></label>
+                <div class="d-flex gap-2">
+                    <input type="color" id="colorPicker" class="form-control form-control-color" value="#FFE0C4" title="Choose color">
+                    <input type="text" id="colorText" name="shade_hex_code" class="form-control" value="#FFE0C4" placeholder="#ffffff" required>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold text-muted small">Suitable Undertone <span class="text-danger">*</span></label>
+                <select name="suitable_undertone" class="form-select" required>
+                    <option value="" disabled selected>Select Undertone </option>
+                    <option value="Warm">Warm</option>
+                    <option value="Cool">Cool</option>
+                    <option value="Neutral">Neutral</option>
+                </select>
+            </div>
+            
+            <!-- Styled Switch Checkbox -->
+            <div class="form-check form-switch mb-4 mt-4">
+                <input class="form-check-input" type="checkbox" role="switch" name="suitable_for_sensitive" id="sensitiveCheck">
+                <label class="form-check-label fw-bold text-muted small ms-2" for="sensitiveCheck">Suitable for Sensitive Skin</label>
+            </div>
+
+            <hr class="mb-4" style="border-color: var(--border-color);">
+            
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'shades' %}" class="btn btn-secondary px-3">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4"><i class="fa-solid fa-plus me-1"></i> Save Shade</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+    // Syncs the color picker visually with the hex text box
+    document.addEventListener("DOMContentLoaded", function() {
+        const colorPicker = document.getElementById("colorPicker");
+        const colorText = document.getElementById("colorText");
+
+        colorPicker.addEventListener("input", function() {
+            colorText.value = this.value.toUpperCase();
+        });
+
+        colorText.addEventListener("input", function() {
+            if (/^#[0-9A-F]{6}$/i.test(this.value)) {
+                colorPicker.value = this.value;
+            }
+        });
+    });
+</script>
+{% endblock extra_js %}

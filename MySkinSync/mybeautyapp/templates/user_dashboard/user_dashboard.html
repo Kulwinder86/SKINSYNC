@@ -1,0 +1,64 @@
+{% extends 'user_dashboard/base.html' %}
+
+{% block title %}Dashboard | SkinSync{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1 class="page-title">Personal Dashboard</h1>
+    <p style="color: var(--text-secondary);">Manage your skin journey and recommendations.</p>
+</header>
+
+<div class="card welcome-card">
+    <div class="welcome-text">
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Welcome back, <span
+                id="user-name">{{ user.username }}</span></h1>
+        <p style="font-size: 1.1rem; opacity: 0.9;">Your personalized beauty recommendations are ready for
+            you today.</p>
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <a href="{% url 'profile' %}" id="dashboard-cta" class="btn-primary">Create Skin Profile</a>
+        </div>
+    </div>
+    <div class="welcome-visual"
+        style="background: white; width: 150px; height: 150px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-soft);">
+        <i class="fas fa-gem" style="font-size: 4rem; color: var(--accent-color);"></i>
+    </div>
+</div>
+
+<!-- Skin Insights Card -->
+<div class="card insight-card">
+    <div class="card-header-with-icon">
+        <i class="fas fa-lightbulb"></i>
+        <h2>Skin Insights</h2>
+    </div>
+    <div class="insight-content">
+        <p>Oily skin often works best with oil-free foundations and mattifying primers. This helps control
+            excess shine throughout the day while ensuring your makeup stays in place.</p>
+    </div>
+</div>
+
+<!-- Undertone Guide Card -->
+<div class="card guide-card">
+    <div class="card-header-with-icon">
+        <i class="fas fa-info-circle"></i>
+        <h2>Tip: How to Find Your Undertone</h2>
+    </div>
+    <div class="guide-content">
+        <p>Understanding your undertone is key to finding your perfect match. A simple way to check is by
+            looking at the veins on your wrist:</p>
+        <ul class="guide-list">
+            <li>
+                <span class="vein-dot warm"></span>
+                <strong>Green veins</strong> &rarr; Warm undertone
+            </li>
+            <li>
+                <span class="vein-dot cool"></span>
+                <strong>Blue or purple veins</strong> &rarr; Cool undertone
+            </li>
+            <li>
+                <span class="vein-dot neutral"></span>
+                <strong>Hard to tell</strong> &rarr; Neutral undertone
+            </li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

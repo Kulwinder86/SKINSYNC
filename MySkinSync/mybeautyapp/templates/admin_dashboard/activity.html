@@ -1,0 +1,58 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Admin Activity Log{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Admin Activity Log</h1>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">Recent Actions</h2>
+    </div>
+
+    <div class="panel-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Admin</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in all_logs %}
+                <tr class="interactive-row">
+                    <td>LOG-{{ log.id }}</td>
+                    <td>{{ log.admin.username }}</td>
+
+                    <!-- Colorful badge based on the action text -->
+                    <td>
+                        {% if 'Added' in log.action %}
+                            <span class="badge badge-success">{{ log.action }}</span>
+                        {% elif 'Updated' in log.action or 'Edited' in log.action %}
+                            <span class="badge badge-warning">{{ log.action }}</span>
+                        {% elif 'Deleted' in log.action %}
+                            <span class="badge badge-danger">{{ log.action }}</span>
+                        {% else %}
+                            <span class="badge badge-secondary">{{ log.action }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ log.target_entity }}</td>
+                    <td>{{ log.action_time|date:"Y-m-d H:i:s" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-4 text-muted">
+                        No activity recorded yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

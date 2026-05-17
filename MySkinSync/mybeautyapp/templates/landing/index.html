@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkinSync</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css"
+    integrity="sha384-zCbKRCUGaJDkqS1kPbPd7TveP5iyJE0EjAuZQTgFLD2ylzuqKfdKlfG/eSrtxUkn" crossorigin="anonymous">
+  <link rel="stylesheet" href="{% static 'landing/css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/css/intro.css' %}">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+</head>
+
+<body>
+<!-- 
+ navbar -->
+   <nav class="navbar fixed-top navbar-expand-lg navbar-light p-md-3">
+    <a class="navbar-brand" href="#">SkinSync</a>
+    <div class="collapse navbar-collapse" id="navbarNavDropdown">
+      <ul class="navbar-nav ml-auto">
+        <li class="nav-item ">
+          <a style="color: black;" class="nav-link" href="./">Home</a>
+        </li>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <li class="nav-item">
+          <a style="color: black;" class="nav-link " href="{% url 'about' %}">About </a>
+        </li>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+        <li class="nav-item">
+          <a style="color: black ;" class="nav-link" href="{% url 'login' %}">Login</a>
+        </li>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <li class="nav-item">
+          <a style="color: black;" class="nav-link" href="{% url 'contact' %}">Contact</a>
+        </li>
+      </ul>
+    </div>
+  </nav> 
+
+  <!-- Banner Image  -->
+  <section class="main" style="background-color: rgb(18, 6, 19);">
+    <div class="banner-image intro_section">
+      <div>
+        <div class="content" data-aos="fade-up" data-aos-duration="3000">
+          <!-- <h1>webdii</h1> -->
+          <h1 class="intro py1">Because Every Skin Deserves<br>
+            Deserves the Perfect Match
+          </h1>
+          <p class="intro py-3">Personalized beauty recommendations tailored to your skin type, undertone, <br> and
+            shade helping you choose cosmetics that truly complement you.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- 2nd section of "Our Beauty & Spa Services" -->
+  <section class="services">
+    <div class="container " style="width: 100%;">
+      <!-- <h6 style="text-align: center;">Browse Our Categories</h6> -->
+      <h1 style="text-align: center;">Discover Your Perfect Match</h1><br><br><br>
+      <div class="row" style="text-align: center;">
+        <div class="col-md-3" data-aos="fade-up" data-aos-duration="3000">
+          <img src="{% static 'landing/images/design-removebg-preview.png' %}" alt="image" height="100px">
+          <h4> Foundation</h4>
+          <p>Lightweight, seamless, and made to move with you.
+            Because the best foundation doesn’t mask, it enhances.</p>
+        </div>
+        <div class="col-md-3" data-aos="fade-up" data-aos-duration="3000">
+          <img src="{% static 'landing/images/design-removebg-preview.png' %}" height="100px" alt="image">
+          <h4>Concealer</h4>
+          <p>Choose brightening or spot-concealing shades based on your skin profile and targeted coverage needs.</p>
+        </div>
+        <div class="col-md-3" data-aos="fade-up" data-aos-duration="3000">
+          <img src="{% static 'landing/images/design-removebg-preview.png' %}" height="100px" alt="image">
+          <h4>Primer</h4>
+          <p>The smooth start your makeup deserves.
+            Prep your skin for a flawless, long-lasting finish.</p>
+        </div>
+        <div class="col-md-3" data-aos="fade-up" data-aos-duration="3000">
+          <img src="{% static 'landing/images/design-removebg-preview.png' %}" height="100px" alt="image">
+          <h4>blusher</h4>
+          <p>From subtle warmth to bold radiance.
+            Add a hint of happiness to every look.</p>
+        </div>
+      </div><br>
+
+      <br><br>
+      <div style="text-align: center;" data-aos="fade-up" data-aos-duration="3000">
+        <h4>How it Works?</h4><br>
+
+        <ul class="list-unstyled fs-5" style="color:#4A3F3F;">
+          <li class="mb-3">
+            <span class="fw-bold">1️⃣ Create Your Skin Profile</span>- Tell us about your skin type, tone, and
+            undertone.
+          </li>
+
+          <li class="mb-3">
+            <span class="fw-bold">2️⃣ Choose Product Category</span>-Select foundation, concealer, primer, or blush.
+          </li>
+
+          <li class="mb-4">
+            <span class="fw-bold">3️⃣ Get Smart Recommendations</span>- Discover products curated just for you.
+          </li>
+        </ul>
+
+        <a href="{% url 'login' %}" class="btn btn-outline-danger">Find My Perfect Shade</a>
+      </div><br><br>
+    </div>
+  </section>
+
+
+
+
+  <!-- End of .container -->
+  <script src="https://unpkg.com/ionicons@5.4.0/dist/ionicons.js"></script>
+
+  <script>
+    var nav = document.querySelector('nav');
+    window.addEventListener('scroll', function () {
+      if (window.pageYOffset > 100)  //height in pixels when the navbar becomes non opaque/
+      {
+        nav.classList.add('bg-orange', 'shadow');
+      } else {
+        nav.classList.remove('bg-orange', 'shadow');
+      }
+    });
+    AOS.init();
+  </script>
+
+  <script>
+    // ... existing inline script ...
+  </script>
+  <script src="{% static 'landing/js/script.js' %}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"
+    integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+    integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN"
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/js/bootstrap.min.js"
+    integrity="sha384-VHvPCCyXqtD5DqJeNxl2dtTyhF78xXNXdkwX1CZeRusQfRKp+tA7hAShOK/B/fQ2"
+    crossorigin="anonymous"></script>
+</body>
+
+</html>

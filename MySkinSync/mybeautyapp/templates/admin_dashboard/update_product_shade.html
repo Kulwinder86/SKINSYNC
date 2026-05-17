@@ -1,0 +1,96 @@
+{% extends 'admin_dashboard/base.html' %} 
+{% load static %}
+
+{% block title %}SkinSync - Update Shade{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title mb-0">Update Shade</h1>
+    <a href="{% url 'shades' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fa-solid fa-arrow-left"></i> Back to Shades
+    </a>
+</div>
+
+<div class="panel" style="max-width: 600px; margin: 0 auto;">
+    <div class="panel-header">
+        <h2 class="panel-title">Edit Shade: {{ shade.shade_name }}</h2>
+    </div>
+    
+    <div class="p-3 p-md-4">
+        <form method="POST" action="{% url 'update_shade' shade.id %}">
+            {% csrf_token %}
+
+            <div class="mb-4">
+                <label class="form-label fw-bold text-muted small">Parent Product <span class="text-danger">*</span></label>
+                <select name="product_id" class="form-select" required>
+                    {% for product in all_products %}
+                        <option value="{{ product.id }}" {% if shade.product.id == product.id %}selected{% endif %}>
+                            {{ product.brand }} - {{ product.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold text-muted small">Shade Name <span class="text-danger">*</span></label>
+                <input type="text" name="shade_name" class="form-control" value="{{ shade.shade_name }}" required>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold text-muted small">Shade Color (Hex) <span class="text-danger">*</span></label>
+                <div class="d-flex gap-2">
+                    <input type="color" id="colorPicker" class="form-control form-control-color" value="{{ shade.shade_hex_code }}">
+                    <input type="text" id="colorText" name="shade_hex_code" class="form-control" value="{{ shade.shade_hex_code }}" required>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold text-muted small">Suitable Undertone <span class="text-danger">*</span></label>
+                <select name="suitable_undertone" class="form-select" required>
+                    <option value="Warm" {% if shade.suitable_undertone == 'Warm' %}selected{% endif %}>Warm</option>
+                    <option value="Cool" {% if shade.suitable_undertone == 'Cool' %}selected{% endif %}>Cool</option>
+                    <option value="Neutral" {% if shade.suitable_undertone == 'Neutral' %}selected{% endif %}>Neutral</option>
+                    <option value="Olive" {% if shade.suitable_undertone == 'Olive' %}selected{% endif %}>Olive</option>
+                    <option value="Universal" {% if shade.suitable_undertone == 'Universal' %}selected{% endif %}>Universal</option>
+                    
+                    <!-- Fallback just in case they added a custom one manually -->
+                    {% if shade.suitable_undertone not in 'Warm,Cool,Neutral,Olive,Universal' %}
+                        <option value="{{ shade.suitable_undertone }}" selected>{{ shade.suitable_undertone }}</option>
+                    {% endif %}
+                </select>
+            </div>
+            
+            <div class="form-check form-switch mb-4 mt-4">
+                <input class="form-check-input" type="checkbox" role="switch" name="suitable_for_sensitive" id="sensitiveCheck" {% if shade.suitable_for_sensitive %}checked{% endif %}>
+                <label class="form-check-label fw-bold text-muted small ms-2" for="sensitiveCheck">Suitable for Sensitive Skin</label>
+            </div>
+
+            <hr class="mb-4" style="border-color: var(--border-color);">
+            
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'shades' %}" class="btn btn-secondary px-3">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4">Update Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const colorPicker = document.getElementById("colorPicker");
+        const colorText = document.getElementById("colorText");
+
+        colorPicker.addEventListener("input", function() {
+            colorText.value = this.value.toUpperCase();
+        });
+
+        colorText.addEventListener("input", function() {
+            if (/^#[0-9A-F]{6}$/i.test(this.value)) {
+                colorPicker.value = this.value;
+            }
+        });
+    });
+</script>
+{% endblock extra_js %}

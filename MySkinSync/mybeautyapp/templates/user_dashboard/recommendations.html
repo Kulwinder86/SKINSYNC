@@ -1,0 +1,239 @@
+{% extends 'user_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Get Recommendations | SkinSync{% endblock %}
+
+{% block extra_head %}
+    <style>
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .swatch-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            padding: 10px 0;
+            max-height: 600px; 
+            overflow-y: auto;
+        }
+
+        @media (min-width: 768px) {
+            .swatch-container {
+                grid-template-columns: repeat(9, 1fr);
+                gap: 15px; 
+                max-width: 700px; 
+            }
+        }
+
+        .color-swatch {
+            width: 100%; 
+            aspect-ratio: 1 / 1; 
+            border-radius: 50%;
+            cursor: pointer;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        /* The Sephora-style double ring for the selected state */
+        .color-swatch.selected {
+            transform: scale(1.15);
+            box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #000000;
+            border: none;
+            z-index: 2;
+        }
+
+    </style>
+{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1 class="page-title">Find Makeup Recommendations</h1>
+    <p style="color: var(--text-secondary);">Select your search criteria to discover perfect-match products.
+    </p>
+</header>
+
+<div class="search-type-selector">
+    <div class="type-option active" id="mode-saved">
+        <i class="fas fa-id-card"
+            style="font-size: 1.5rem; color: var(--accent-color); margin-bottom: 1rem; display: block;"></i>
+        <h3 style="margin-bottom: 0.5rem;">Use Saved Skin Profile</h3>
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">Directly use your stored skin type,
+            tone, and undertone for recommendations.</p>
+    </div>
+    <div class="type-option" id="mode-override">
+        <i class="fas fa-user-edit"
+            style="font-size: 1.5rem; color: var(--accent-color); margin-bottom: 1rem; display: block;"></i>
+        <h3 style="margin-bottom: 0.5rem;">Override Skin Profile for this search</h3>
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">Temporarily adjust your skin settings
+            for this specific search.</p>
+    </div>
+</div>
+
+<!-- Recommendations Form Card -->
+<!-- THE MASTER FORM THAT SUBMITS EVERYTHING -->
+<form action="{% url 'results' %}" method="POST" id="recommendations-form">
+    {% csrf_token %}
+    
+    <!-- This hidden input tracks which tab is active! -->
+    <input type="hidden" id="search-mode" name="mode" value="saved">
+
+    <!-- Recommendations Form Card -->
+    <div class="card" id="recommendations-form-card" style="animation: fadeIn 0.4s ease;">
+        
+        <!-- Skin Profile Section (Conditional) -->
+        <div id="skin-profile-fields" style="display: none; margin-bottom: 2rem;">
+            <h4 class="form-section-title">Skin Profile Override</h4>
+            <div style="max-width: 800px;">
+                
+                <div class="form-group">
+                    <label>Skin Type</label>
+                    <select id="ov-skin-type" name="skin_type">
+                        <option value="oily">Oily</option>
+                        <option value="dry">Dry</option>
+                        <option value="normal">Normal</option>
+                        <option value="combination">Combination</option>
+                    </select>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.4rem;">Select the type that best describes your skin's daily behavior.</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Skin Tone</label>
+                    <!-- 1. Hide the original select dropdown -->
+                    <select id="ov-skin-tone" name="skin_tone" style="display: none;">
+                        <option value="" disabled selected>Select an override shade</option>
+                        {% for tone in skin_tones %}
+                            <option value="{{ tone.id }}">{{ tone.skin_color_name }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <!-- 2. The Interactive Color Grid -->
+                    <div class="swatch-container">
+                        {% for tone in skin_tones %}
+                        <div class="color-swatch" 
+                            style="background-color: {{ tone.hex_code }};" 
+                            data-tone-id="{{ tone.id }}"
+                            data-tone-name="{{ tone.skin_color_name }}" 
+                            title="{{ tone.skin_color_name }}">
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- 3. Real-time text display -->
+                    <p id="ov-selected-shade-name" style="font-weight: bold; margin-top: 10px; color: var(--text-primary); min-height: 20px;">
+                        No shade selected
+                    </p>
+
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.4rem;">Choose the shade that most closely matches your natural complexion.</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Skin Undertone</label>
+                    <select id="ov-undertone" name="undertone">
+                        <option value="warm">Warm</option>
+                        <option value="cool">Cool</option>
+                        <option value="neutral">Neutral</option>
+                    </select>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.4rem;">The underlying hue of your skin (vein color test is helpful here).</p>
+                </div>
+                
+                <div class="form-group">
+                    <label>Is this skin sensitive?</label>
+                    <select id="ov-sensitive" name="is_sensitive">
+                        <option value="no">No, skin is resilient</option>
+                        <option value="yes">Yes, skin is easily irritated</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Search Section (Always visible) -->
+        <h4 class="form-section-title">Search Preferences</h4>
+        <div class="grid-2-col">
+            <div class="form-group">
+                <label>Product Category</label>
+                <!-- NOTICE: name="category" is required here to submit to the backend! -->
+                <select id="ov-category" name="category" required onchange="document.getElementById('concealer-goal-group').style.display = this.value === 'concealer' ? 'block' : 'none';">
+                    <option value="foundation">Foundation</option>
+                    <option value="concealer">Concealer</option>
+                    <option value="blush">Blush</option>
+                    <option value="primer">Primer</option>
+                </select>
+            </div>
+             <div class="form-group" id="concealer-goal-group" style="display: none; margin-top: 1rem;">
+                <label>What is your concealer goal?</label>
+                <select id="concealer_goal" name="concealer_goal">
+                    <option value="spot">Hide dark circles, acne, or spots(Same shade as your skin tone)</option>
+                    <option value="brighten">Brighten the under-eye area (1-2 shades lighter)</option>
+                </select>
+            </div>
+
+
+            <div class="form-group full-width" style="margin-top: 2rem;">
+                <label style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span>Budget Range</span>
+                    <span id="price-display" style="font-weight: 700; color: var(--accent-color);">Min: ₹50 &nbsp; Max: ₹5000</span>
+                </label>
+                <div class="range-slider-container">
+                    <div class="slider-track">
+                        <div class="slider-range" id="slider-range"></div>
+                    </div>
+                    <div class="range-input">
+                        <!-- NOTICE: name attributes added for the sliders! -->
+                        <input type="range" id="min-price-slider" name="min_price" min="50" max="5000" value="50" step="50">
+                        <input type="range" id="max-price-slider" name="max_price" min="50" max="5000" value="5000" step="50">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Button (Now securely INSIDE the unified form!) -->
+    <div style="margin-top: 3rem; text-align: center;">
+        <button type="submit" class="btn-primary" id="get-recs-btn" style="padding: 1.2rem 4rem; font-size: 1.2rem; border-radius: 50px; box-shadow: 0 10px 30px rgba(220, 53, 69, 0.2); width: 100%; max-width: 500px;">
+            <i class="fas fa-wand-magic-sparkles" style="margin-right: 0.8rem;"></i> Get Recommendations
+        </button>
+    </div>
+</form>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const swatches = document.querySelectorAll('.color-swatch');
+        const hiddenSelect = document.getElementById('ov-skin-tone'); // Targets the override dropdown
+        const shadeNameDisplay = document.getElementById('ov-selected-shade-name');
+
+        swatches.forEach(swatch => {
+            swatch.addEventListener('click', function () {
+                // 1. Remove the black ring from all other swatches
+                swatches.forEach(s => s.classList.remove('selected'));
+
+                // 2. Add the black ring to the clicked swatch
+                this.classList.add('selected');
+
+                // 3. Get the ID and Name
+                const toneId = this.getAttribute('data-tone-id');
+                const toneName = this.getAttribute('data-tone-name');
+
+                // 4. Update the hidden dropdown so the form submits correctly
+                hiddenSelect.value = toneId;
+
+                // 5. Update the text on the screen
+                shadeNameDisplay.innerText = "Selected Shade: " + toneName;
+            });
+        });
+    });
+</script>
+
+{% endblock %}

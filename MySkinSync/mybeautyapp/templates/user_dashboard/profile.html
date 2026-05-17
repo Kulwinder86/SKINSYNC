@@ -1,0 +1,88 @@
+{% extends 'user_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}My Skin Profile | SkinSync{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'user/css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1 class="page-title">My Skin Profile</h1>
+    <p style="color: var(--text-secondary);">Customize your skin profile to get the most accurate product recommendations.</p>
+</header>
+
+<div class="card" style="max-width: 800px;">
+    
+    <!-- DJANGO LOGIC: DO THEY HAVE A PROFILE? -->
+    {% if skin_profile %}
+        
+        <!-- Yes they do! Show the Read View -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+            <h3 style="margin: 0;">Your Saved Profile Details</h3>
+            <div>
+                <a href="{% url 'update_profile' %}" class="btn-primary" style="text-decoration: none; padding: 0.6rem 1.2rem;">Edit Profile</a>
+                <form action="{% url 'delete_profile' %}" method="POST" style="display: inline-block;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-outline" style="margin-left: 0.5rem;" onclick="return confirm('Are you sure you want to reset your profile?')">Reset</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- CHANGED: Replaced the grid with a simple flex column to make them stack line by line! -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            
+            <div class="form-group">
+                <label style="color: var(--text-secondary); font-size: 0.9rem;">Skin Type</label>
+                <div style="font-size: 1.2rem; font-weight: 500; text-transform: capitalize; padding: 0.8rem; background: var(--hover-color, #f8f9fa); border-radius: 8px; border: 1px solid var(--border-color);">
+                    {{ skin_profile.skin_type }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label style="color: var(--text-secondary); font-size: 0.9rem;">Skin Undertone</label>
+                <div style="font-size: 1.2rem; font-weight: 500; text-transform: capitalize; padding: 0.8rem; background: var(--hover-color, #f8f9fa); border-radius: 8px; border: 1px solid var(--border-color);">
+                    {{ skin_profile.undertone }}
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label style="color: var(--text-secondary); font-size: 0.9rem;">Skin Sensitivity</label>
+                <div style="font-size: 1.2rem; font-weight: 500; text-transform: capitalize; padding: 0.8rem; background: var(--hover-color, #f8f9fa); border-radius: 8px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 10px;">
+                    {% if skin_profile.is_sensitive %}
+                        <i class="fas fa-exclamation-circle" style="color: #ff4757;"></i> Sensitive
+                    {% else %}
+                        <i class="fas fa-check-circle" style="color: #2ed573;"></i> Normal / Resilient
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label style="color: var(--text-secondary); font-size: 0.9rem;">Skin Tone </label>
+                <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--hover-color, #f8f9fa); border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background-color: {{ skin_profile.skin_color.hex_code|default:'#ddd' }}; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);"></div>
+                    <div style="font-size: 1.2rem; font-weight: 500; text-transform: capitalize;">
+                        {{ skin_profile.skin_color.skin_color_name|default:'Not selected' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- No profile created yet! Show the Empty State -->
+        <div style="text-align: center; padding: 4rem 2rem;">
+            <i class="fas fa-user-circle" style="font-size: 4rem; color: var(--border-color); margin-bottom: 1rem;"></i>
+            <h3 style="margin-bottom: 1rem;">You haven't set up your profile yet!</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Create your skin profile to unlock personalized product recommendations.</p>
+            
+            <a href="{% url 'create_profile' %}" class="btn-primary" style="text-decoration: none; padding: 0.8rem 2rem; display: inline-block;">
+                <i class="fas fa-plus" style="margin-right: 0.5rem;"></i> Create Profile
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,52 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}SkinSync - Skin Tone Reference{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Skin Tone Reference</h1>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">Skin Tones Database</h2>
+        <div class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm table-search" data-table="skinTonesTable" placeholder="Search skin tones...">
+            <a href="{% url 'create_skin_tone' %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Add Skin Tone</a>
+
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover" id="skinTonesTable">
+            <thead>
+                <tr>
+                    <th>Skin Tone ID</th>
+                    <th>Skin Tone Name</th>
+                    <th>Color</th>
+                    <th>Hex Code</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tone in skin_tones %}
+                <tr class="interactive-row">
+                    <td>ST-{{ tone.id }}</td>
+                    <td>{{ tone.skin_color_name }}</td>
+                    <td>
+                        <div class="color-preview" style="background-color: {{ tone.hex_code }}"></div>
+                    </td>
+                    <td>{{ tone.hex_code }}</td>
+                    <td class="action-btns">
+                        <a href="{% url 'update_skin_tone' tone.id %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        <a href="{% url 'delete_skin_tone' tone.id %}" class="btn btn-sm btn-outline-danger">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>                   
+        </table>
+    </div>
+</div>
+{% endblock content %}

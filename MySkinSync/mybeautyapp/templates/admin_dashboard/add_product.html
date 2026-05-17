@@ -1,0 +1,81 @@
+{% extends 'admin_dashboard/base.html' %} 
+{% load static %}
+
+{% block title %}SkinSync - Add Product{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title mb-0">Add New Product</h1>
+    <a href="{% url 'products' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fa-solid fa-arrow-left"></i> Back to Inventory
+    </a>
+</div>
+
+<div class="panel" style="max-width: 600px; margin: 0 auto;">
+    <div class="panel-header">
+        <h2 class="panel-title">Product Details</h2>
+    </div>
+    
+    <div class="p-3 p-md-4">
+        <form method="POST" action="{% url 'add_product' %}">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label fw-bold text-muted small">Product Name <span class="text-danger">*</span></label>
+                <input type="text" name="name" class="form-control" required placeholder="e.g. Pro Filt'r Soft Matte">
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold text-muted small">Brand <span class="text-danger">*</span></label>
+                <input type="text" name="brand" class="form-control" required placeholder="e.g. Fenty Beauty">
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold text-muted small">Category <span class="text-danger">*</span></label>
+                <select name="category" class="form-select" required>
+                    <option value="" disabled selected>-- Select Category --</option>
+                    <option value="Foundation">Foundation</option>
+                    <option value="Concealer">Concealer</option>
+                    <option value="Blush">Blush</option>
+                    <option value="Primer">Primer</option>
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold text-muted small">Price (₹) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <span class="input-group-text">₹</span>
+                    <input type="number" name="price" step="0.01" min="0" class="form-control" required placeholder="40.00">
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label fw-bold text-muted small">Image URL</label>
+                <input type="url" name="image_url" class="form-control" placeholder="https://example.com/image.jpg">
+            </div>
+                        <!-- Add this right above the <hr> tag -->
+            <div class="mb-4">
+                <label class="form-label fw-bold text-muted small">Ingredients</label>
+                <textarea name="ingredients" class="form-control" rows="3" placeholder="e.g. Water, Glycerin, Titanium Dioxide..."></textarea>
+            </div>
+                <div class="mb-4">
+                <label class="form-label fw-bold text-muted small">Finish</label>
+                <input type="text" name="finish" class="form-control" placeholder="e.g. Matte, Dewy, Natural, Satin">
+                </div>
+
+                <div class="mb-4">
+                <label class="form-label fw-bold text-muted small">Purchase Link</label>
+                <input type="url" name="affiliate_link" class="form-control" placeholder="https://www.amazon.in/dp/B07...">
+                </div>
+
+
+            <hr class="mb-4" style="border-color: var(--border-color);">
+            
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'products' %}" class="btn btn-secondary px-3">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4"><i class="fa-solid fa-plus me-1"></i> Save Product</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock content %}

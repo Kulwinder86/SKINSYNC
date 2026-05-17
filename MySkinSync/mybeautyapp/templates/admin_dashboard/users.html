@@ -1,0 +1,83 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}SkinSync - Registered Users{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Registered Users</h1>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">Users Directory</h2>
+        <div class="d-flex gap-2">
+            <!-- I've wrapped your search input in a standard GET form so it actually hits the database filter in views.py -->
+            <form method="GET" action="{% url 'users' %}" class="d-flex gap-2 m-0 p-0">
+                <input type="text" name="search" class="form-control form-control-sm table-search" value="{{ search_query }}" placeholder="Search users...">
+                <button type="submit" class="btn btn-sm btn-secondary">Search</button>
+            </form>
+            
+            <select class="form-select form-select-sm table-filter" data-table="usersTable" data-col="3" style="width: 130px; flex-shrink: 0;">
+                <option value="">All Roles</option>
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+            </select>
+            
+            <!-- A 'Clear filter' button to reset search if a query exists -->
+            {% if search_query %}
+            <a href="{% url 'users' %}" class="btn btn-sm btn-outline-secondary">Clear</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover" id="usersTable">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Created At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Start Django For Loop -->
+                {% for u in all_users %}
+                <tr class="interactive-row">
+                    <td>USR-{{ u.id }}</td>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>
+                        <!-- Dynamically style the badge based on role -->
+                        {% if u.role == 'admin' %}
+                            <span class="badge badge-danger">Admin</span>
+                        {% else %}
+                            <span class="badge badge-secondary">User</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ u.created_at|date:"M d, Y" }}</td>
+                    <td class="action-btns">
+                        <!-- Updated to use <a> tags but styled as your buttons, linked to correct URL -->
+                        <a href="{% url 'view_user' u.id %}" class="btn btn-sm btn-outline-info" title="View Profile" data-bs-toggle="tooltip">
+                            <i class="fa-solid fa-eye"></i>
+                        </a>
+                        <a href="{% url 'update_user' u.id %}" class="btn btn-sm btn-outline-primary" title="Edit User" data-bs-toggle="tooltip">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        <!-- Swapped action-confirm specific class with standard JS confirm, pointing directly to the delete endpoint -->
+                        <a href="{% url 'delete_user' u.id %}" class="btn btn-sm btn-outline-danger" title="Delete User" data-bs-toggle="tooltip" onclick="return confirm('Are you sure you want to delete {{ u.username }}? This action cannot be undone.');">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <!-- What to show if the database is empty or search yields no results -->
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock content %}

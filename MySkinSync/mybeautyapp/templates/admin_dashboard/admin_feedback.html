@@ -1,0 +1,174 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}SkinSync - User Feedback{% endblock %}
+
+{% block content %}
+<h1 class="page-title">User Feedback</h1>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon" style="background-color: rgba(25, 135, 84, 0.1); color: #198754;">
+                <i class="fa-solid fa-thumbs-up"></i>
+            </div>
+            <div class="stat-details">
+                <h3 class="counter" data-target="{{ positive_feedbacks_count }}">0</h3>
+                <p>Positive Feedback</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon" style="background-color: rgba(220, 53, 69, 0.1); color: #dc3545;">
+                <i class="fa-solid fa-thumbs-down"></i>
+            </div>
+            <div class="stat-details">
+                <h3 class="counter" data-target="{{ negative_feedbacks_count }}">0</h3>
+                <p>Negative Feedback</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon" style="background-color: rgba(13, 110, 253, 0.1); color: #0d6efd;">
+                <i class="fa-solid fa-face-laugh-beam"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ satisfaction_rate }}%</h3>
+                <p>Satisfaction Rate</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================== -->
+<!-- NEW: AI INSIGHTS PANEL -->
+<!-- ============================================== -->
+<div class="panel mb-4">
+    <div class="panel-header">
+        <h2 class="panel-title"><i class="fa-solid fa-robot" style="color: #6f42c1; margin-right: 8px;"></i>AI Insights</h2>
+        <button class="btn btn-sm btn-primary" id="generateSummaryBtn" onclick="generateAISummary()">
+            <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Generate AI Summary
+        </button>
+    </div>
+
+    <!-- Loading Spinner (hidden by default) -->
+    <div id="summaryLoading" style="display: none; text-align: center; padding: 2rem;">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p style="margin-top: 1rem; color: #6c757d;">Analyzing feedback with AI... This may take a few seconds.</p>
+    </div>
+
+    <!-- AI Summary Results (hidden by default) -->
+    <div id="summaryResults" style="display: none; padding: 2rem; background: linear-gradient(145deg, #ffffff, #f8f9fa); border-radius: 12px; border-left: 5px solid #6f42c1; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-top: 1rem;">
+        <div id="summaryContent" style="line-height: 1.8; font-size: 1.05rem; color: #333 text-align: left;"></div>
+    </div>
+
+
+    <!-- Default Message (shown before button is clicked) -->
+    <div id="summaryDefault" style="text-align: center; padding: 2rem; color: #6c757d;">
+        <i class="fa-solid fa-lightbulb" style="font-size: 2rem; margin-bottom: 1rem; color: #ffc107;"></i>
+        <p>Click "Generate AI Summary" to get an AI-powered analysis of all user feedback.</p>
+    </div>
+</div>
+<!-- ============================================== -->
+<!-- END: AI INSIGHTS PANEL -->
+<!-- ============================================== -->
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">Recent Feedback</h2>
+        <input type="text" class="form-control form-control-sm table-search w-25" data-table="feedbackTable" placeholder="Search feedback...">
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover" id="feedbackTable">
+            <thead>
+                <tr>
+                    <th>Feedback ID</th>
+                    <th>User ID</th>
+                    <th>Rating</th>
+                    <th>Comment</th>
+                    <th>Feedback Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for feedback in feedbacks %}
+                <tr class="interactive-row">
+                    <td>FB-{{ feedback.id }}</td>
+                    <td>USR-{{ feedback.user.id }} ({{ feedback.user.username }})</td>
+                    <td>
+                        <!-- Loop 5 times to render stars based on numeric rating -->
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= feedback.rating %}⭐{% else %}☆{% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>{{ feedback.comment|default:"No comment provided" }}</td>
+                    <td>{{ feedback.feedback_at|date:"M d, Y - h:i A" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No feedback available yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+function generateAISummary() {
+    // 1. Show loading spinner, hide everything else
+    document.getElementById('summaryDefault').style.display = 'none';
+    document.getElementById('summaryResults').style.display = 'none';
+    document.getElementById('summaryLoading').style.display = 'block';
+    document.getElementById('generateSummaryBtn').disabled = true;
+    document.getElementById('generateSummaryBtn').innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Generating...';
+
+    // 2. Send AJAX request to our new Django view
+    fetch("{% url 'generate_feedback_summary' %}")
+        .then(response => response.json())
+        .then(data => {
+            // 3. Hide spinner, show results
+            document.getElementById('summaryLoading').style.display = 'none';
+            document.getElementById('summaryResults').style.display = 'block';
+            // Parse simple Markdown to stylized HTML
+    let formattedText = data.summary
+    // Format major headings
+    .replace(/^## (.*$)/gim, '<h2 style="color: #2c3e50; font-weight: 700; margin-top: 1.5rem; margin-bottom: 1rem; border-bottom: 2px solid #e9ecef; padding-bottom: 0.5rem;">$1</h2>')
+    // Format sub headings
+    .replace(/^### (.*$)/gim, '<h3 style="color: #6f42c1; font-weight: 600; margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1.25rem;">$1</h3>')
+    // Format bold text
+    .replace(/\*\*(.*?)\*\*/gim, '<strong style="color: #212529; font-weight: 700;">$1</strong>')
+    // Format bullet lists (handle * and -)
+    .replace(/^[\*-] (.*$)/gim, '<li style="margin-left: 1.5rem; margin-bottom: 0.5rem;">$1</li>')
+    // Convert newlines to breaks
+    .replace(/\n/gim, '<br>');
+
+        // Output the formatted HTML instead of plain text
+            document.getElementById('summaryContent').innerHTML = formattedText;
+
+
+            // 4. Reset button
+            document.getElementById('generateSummaryBtn').disabled = false;
+            document.getElementById('generateSummaryBtn').innerHTML = '<i class="fa-solid fa-wand-magic-sparkles me-1"></i> Regenerate Summary';
+        })
+        .catch(error => {
+            // Handle errors
+            document.getElementById('summaryLoading').style.display = 'none';
+            document.getElementById('summaryResults').style.display = 'block';
+            document.getElementById('summaryContent').textContent = 'Error: Could not generate summary. Please try again.';
+
+            document.getElementById('generateSummaryBtn').disabled = false;
+            document.getElementById('generateSummaryBtn').innerHTML = '<i class="fa-solid fa-wand-magic-sparkles me-1"></i> Generate AI Summary';
+        });
+}
+</script>
+{% endblock extra_js %}

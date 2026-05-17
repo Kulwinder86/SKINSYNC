@@ -1,0 +1,170 @@
+{% extends 'user_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Update Skin Profile | SkinSync{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'user/css/profile.css' %}">
+    <style>
+            .swatch-container {
+        display: grid;
+        /* Mobile: flexible grid, slightly larger base circles */
+        grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+        gap: 12px;
+        margin-top: 10px;
+        margin-bottom: 10px;
+        padding: 10px 0;
+        max-height: 600px; 
+        overflow-y: auto;
+    }
+
+    /* Laptop/Desktop screens: strictly 9 items per row */
+    @media (min-width: 768px) {
+        .swatch-container {
+            grid-template-columns: repeat(9, 1fr);
+            gap: 15px; /* Slightly reduced gap to accommodate 9 columns cleanly */
+            max-width: 700px; /* Gives the 9 columns enough breathing room */
+        }
+    }
+
+    .color-swatch {
+        width: 100%; 
+        aspect-ratio: 1 / 1; 
+        border-radius: 50%;
+        cursor: pointer;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .color-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        /* The Sephora-style double ring for the selected state */
+        .color-swatch.selected {
+            transform: scale(1.15);
+            box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #000000; 
+            border: none;
+            z-index: 2;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1 class="page-title"><i class="fas fa-arrow-left" style="margin-right: 15px; cursor: pointer; color: var(--text-secondary);" onclick="window.location.href='{% url 'profile' %}'"></i> Update Skin Profile</h1>
+    <p style="color: var(--text-secondary);">Keep your skin profile updated for the most accurate product recommendations.</p>
+</header>
+
+<div class="card" style="max-width: 800px;">
+    <h3 id="profile-title" style="margin-bottom: 2rem;">Edit Your Details</h3>
+    
+    <form method="POST" action="{% url 'update_profile' %}" id="profile-form">
+    {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Skin Type</label>
+            <select id="skin-type" name="skin_type" required>
+                <!-- Pre-fill logic -->
+                <option value="oily" {% if skin_profile.skin_type == 'oily' %}selected{% endif %}>Oily</option>
+                <option value="dry" {% if skin_profile.skin_type == 'dry' %}selected{% endif %}>Dry</option>
+                <option value="combination" {% if skin_profile.skin_type == 'combination' %}selected{% endif %}>Combination</option>
+            </select>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.4rem;">Select the type that best describes your skin's daily behavior.</p>
+        </div>
+
+        <div class="form-group">
+            <label>Skin Tone</label>
+            
+            <!-- Hidden Select Dropdown with pre-filled logic -->
+            <select id="skin-tone" name="skin_tone" required style="display: none;">
+                <option value="" disabled>Select your skin tone</option>
+                {% for tone in skin_tones %}
+                    <option value="{{ tone.id }}" {% if skin_profile.skin_color.id == tone.id %}selected{% endif %}>
+                        {{ tone.skin_color_name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <!-- Interactive Color Grid with pre-filled 'selected' class logic -->
+            <div class="swatch-container">
+                {% for tone in skin_tones %}
+                    <div 
+                        class="color-swatch {% if skin_profile.skin_color.id == tone.id %}selected{% endif %}" 
+                        style="background-color: {{ tone.hex_code }};" 
+                        data-tone-id="{{ tone.id }}"
+                        data-tone-name="{{ tone.skin_color_name }}"
+                        title="{{ tone.skin_color_name }}">
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Dynamic Text Display -->
+            <p id="selected-shade-name" style="font-weight: bold; margin-top: 10px; color: var(--text-primary); min-height: 20px;">
+                {% if skin_profile.skin_color %}
+                    Selected Shade: {{ skin_profile.skin_color.skin_color_name }}
+                {% else %}
+                    No shade selected
+                {% endif %}
+            </p>
+
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.4rem;">Choose the shade that most closely matches your natural complexion.</p>
+        </div>
+
+
+        <div class="form-group">
+            <label>Skin Undertone</label>
+            <select id="undertone" name="undertone" required>
+                <option value="warm" {% if skin_profile.undertone == 'warm' %}selected{% endif %}>Warm</option>
+                <option value="cool" {% if skin_profile.undertone == 'cool' %}selected{% endif %}>Cool</option>
+                <option value="neutral" {% if skin_profile.undertone == 'neutral' %}selected{% endif %}>Neutral</option>
+            </select>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.4rem;">The underlying hue of your skin (vein color test is helpful here).</p>
+        </div>
+        <div class="form-group">
+            <label>Is your skin sensitive?</label>
+            <select id="is-sensitive" name="is_sensitive" required>
+                <!-- Pre-fill logic based on their previous answer -->
+                <option value="No" {% if not skin_profile.is_sensitive %}selected{% endif %}>No, my skin is resilient</option>
+                <option value="Yes" {% if skin_profile.is_sensitive %}selected{% endif %}>Yes, my skin is easily irritated</option>
+            </select>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.4rem;">Select yes if you frequently experience redness, stinging, or breakouts from new products.</p>
+        </div>
+
+
+
+        <div style="margin-top: 3rem; display: flex; gap: 1rem;">
+            <button type="submit" class="btn-primary">Update Profile</button>
+            <button type="button" class="btn-outline" onclick="window.location.href='{% url 'profile' %}'">Cancel</button>
+        </div>
+    </form>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const swatches = document.querySelectorAll('.color-swatch');
+        const hiddenSelect = document.getElementById('skin-tone');
+        const shadeNameDisplay = document.getElementById('selected-shade-name');
+
+        swatches.forEach(swatch => {
+            swatch.addEventListener('click', function() {
+                // 1. Remove the black ring from all other swatches
+                swatches.forEach(s => s.classList.remove('selected'));
+                
+                // 2. Add the black ring to the circle that was just clicked
+                this.classList.add('selected');
+                
+                // 3. Get the ID and Name from the data attributes we attached earlier
+                const toneId = this.getAttribute('data-tone-id');
+                const toneName = this.getAttribute('data-tone-name');
+                
+                // 4. Update the hidden dropdown so the form submits the correct data
+                hiddenSelect.value = toneId;
+                
+                // 5. Update the text on the screen for the user to see
+                shadeNameDisplay.innerText = "Selected Shade: " + toneName;
+            });
+        });
+    });
+</script>
+
+{% endblock %}

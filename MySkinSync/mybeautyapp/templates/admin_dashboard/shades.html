@@ -1,0 +1,101 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}SkinSync - Product Shades{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Product Shades</h1>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">Manage Shades</h2>
+        <div class="d-flex gap-2">
+            <!-- Dynamic Search & Filter Form -->
+            <form method="GET" action="{% url 'shades' %}" class="d-flex gap-2 m-0 p-0">
+                <input type="text" name="search" class="form-control form-control-sm table-search" value="{{ search_query }}" placeholder="Search shades or products...">
+                
+                <select name="undertone" class="form-select form-select-sm table-filter" >
+                    <option value="">All Undertones</option>
+                    <option value="Warm" {% if undertone_filter == 'Warm' %}selected{% endif %}>Warm</option>
+                    <option value="Cool" {% if undertone_filter == 'Cool' %}selected{% endif %}>Cool</option>
+                    <option value="Neutral" {% if undertone_filter == 'Neutral' %}selected{% endif %}>Neutral</option>
+                </select>
+
+                <button type="submit" class="btn btn-sm btn-secondary">Filter</button>
+            </form>
+            
+            {% if search_query or undertone_filter %}
+                <a href="{% url 'shades' %}" class="btn btn-sm btn-outline-secondary">Clear</a>
+            {% endif %}
+
+            <!-- Updated Link to Add Shade Page (Removed Modal) -->
+            <a href="{% url 'add_shade' %}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-plus"></i> Add Shade
+            </a>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover" id="shadesTable">
+            <thead>
+                <tr>
+                    <th>Shade ID</th>
+                    <th>Product Name</th>
+                    <th>Shade Name</th>
+                    <th>Color</th>
+                    <th>Hex Code</th>
+                    <th>Undertone</th>
+                    <th>Sensitive Skin</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Start Django For Loop -->
+                {% for s in all_shades %}
+                <tr class="interactive-row">
+                    <td>SHD-{{ s.id }}</td>
+                    
+                    <!-- We can grab the product name easily because of the ForeignKey relation -->
+                    <td class="fw-bold">{{ s.product.brand }} - {{ s.product.name }}</td>
+                    
+                    <td>{{ s.shade_name }}</td>
+                    
+                    <!-- Dynamic Color swatch preview using the hex code -->
+                    <td>
+                        <div class="color-preview shadow-sm" style="background-color: {{ s.shade_hex_code }};" data-bs-toggle="tooltip" title="Hex: {{ s.shade_hex_code|upper }}"></div>
+                    </td>
+                    
+                    <td><span class="font-monospace text-muted">{{ s.shade_hex_code|upper }}</span></td>
+                    
+                    <td>{{ s.suitable_undertone }}</td>
+                    
+                    <!-- Sensitive check -->
+                    <td>
+                        {% if s.suitable_for_sensitive %}
+                            <span class="badge badge-success px-2 border border-success text-success bg-white">Yes</span>
+                        {% else %}
+                            <span class="badge badge-secondary px-2 border border-secondary text-secondary bg-white">No</span>
+                        {% endif %}
+                    </td>
+                    
+                    <td class="action-btns">
+                        <!-- Edit Button -->
+                        <a href="{% url 'update_shade' s.id %}" class="btn btn-sm btn-outline-primary" title="Edit Shade" data-bs-toggle="tooltip">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        
+                        <!-- Delete Button -->
+                        <a href="{% url 'delete_shade' s.id %}" class="btn btn-sm btn-outline-danger" title="Delete Shade" data-bs-toggle="tooltip" onclick="return confirm('Delete shade {{ s.shade_name }}? This action cannot be undone.');">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-4 text-muted">No shades found in the database. Add a new shade to get started.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock content %}
