@@ -1,6 +1,6 @@
-# SkinSync – AI-Powered Skincare Recommendation System
+# SkinSync – AI-Powered Beauty Product Recommendation System
 
-SkinSync is an intelligent skincare recommendation web application built with Django. It uses **KNN-based shade matching**, **ingredient analysis**, and **Google Gemini AI** to provide personalised foundation, concealer, and blush recommendations based on a user's skin tone, type, and concerns.
+SkinSync is an intelligent beauty products recommendation web application built with Django. It uses **KNN-based shade matching**, **ingredient analysis**, and **Google Gemini AI** to provide personalised foundation, concealer, and blush recommendations based on a user's skin tone, type, and concerns.
 
 ## Features
 
